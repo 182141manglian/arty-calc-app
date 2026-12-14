@@ -1,0 +1,8 @@
+{
+  "appId": "com.offline.artycalc",
+  "appName": "Arty Bearing Calc",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

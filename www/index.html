@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arty Survey &amp; Bearing Calc</title>
+  <style>
+    :root {
+      --bg: #0e130f;
+      --card: #172019;
+      --card-2: #1f2b22;
+      --border: #2c3c30;
+      --text: #eef5ef;
+      --muted: #98ae9d;
+      --accent: #4ade80;
+      --accent-soft: rgba(74, 222, 128, 0.12);
+      --warn: #fbbf24;
+      --info: #38bdf8;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #111913;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.2px;
+    }
+
+    header .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #1c2c20;
+      color: var(--accent);
+      border: 1px solid #2e4a35;
+      font-weight: 700;
+    }
+
+    .tabs {
+      position: sticky;
+      top: 56px;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #111913;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 11px 4px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(74, 222, 128, 0.07);
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      margin: 0 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sub-heading {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn);
+      margin: 10px 0 6px 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0c110d;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.16);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .gun-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+    }
+
+    .gun-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+
+    .gun-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .result-box {
+      text-align: right;
+    }
+
+    .result-main {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-dash {
+      font-size: 12px;
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    .formula-line {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula-line strong {
+      color: var(--text);
+    }
+
+    .output-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .out-box {
+      background: #101712;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+    }
+
+    .out-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .out-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .out-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .out-sub {
+      font-size: 11px;
+      color: var(--warn);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06140a;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-info {
+      background: #122633;
+      color: var(--info);
+      border: 1px solid #214861;
+    }
+
+    .btn-danger {
+      background: #2b1818;
+      color: var(--danger);
+      border: 1px solid #522727;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+
+    .save-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .save-row input {
+      flex: 1;
+      padding: 10px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0c110d;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .history-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .history-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .history-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .type-pill {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: #1f2d23;
+      color: var(--warn);
+      border: 1px solid #3c4f3f;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .history-guns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .history-gun-pill {
+      background: #101712;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 6px;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .history-gun-pill span {
+      display: block;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      font-size: 14px;
+    }
+
+    .info-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+      padding: 10px 12px;
+      background: #121a14;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #06140a;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Arty Bearing &amp; Pol Calc</h1>
+      <div class="sub">Russian Mils (6000) • 1 mil = 0.06&deg;</div>
+    </div>
+    <div class="badge">OFFLINE</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtn-arc" onclick="switchTab('arc')">Arc Brg</button>
+    <button class="tab-btn" id="tabBtn-pol" onclick="switchTab('pol')">Pol / Rec</button>
+    <button class="tab-btn" id="tabBtn-para" onclick="switchTab('para')">Parallelism</button>
+    <button class="tab-btn" id="tabBtn-hist" onclick="switchTab('hist')">Saved (<span id="histCount">0</span>)</button>
+  </div>
+
+  <!-- ================= TAB 1: ARC BEARING ================= -->
+  <div class="container" id="view-arc">
+    <div class="card">
+      <div class="section-title">Director Position &amp; Common Bearing (CoA)</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="arcDirE">Director E (m)</label>
+          <input id="arcDirE" type="tel" inputmode="numeric" maxlength="6" placeholder="e.g. 12345" oninput="onArcInput()" />
+        </div>
+        <div class="field">
+          <label for="arcDirN">Director N (m)</label>
+          <input id="arcDirN" type="tel" inputmode="numeric" maxlength="6" placeholder="e.g. 54321" oninput="onArcInput()" />
+        </div>
+      </div>
+      <div class="field" style="margin-top: 10px;">
+        <label for="arcCoa">Common Bearing (CoA) — Mils</label>
+        <input id="arcCoa" type="text" maxlength="6" placeholder="0560 ya 05-60" oninput="onArcInput()" />
+        <div class="hint">0560 ya 05-60 dono chalega (0000 – 5999).</div>
+      </div>
+    </div>
+
+    <div id="arcGunsContainer"></div>
+
+    <div class="card">
+      <div class="section-title">Save / Actions</div>
+      <div class="save-row">
+        <input id="arcRecordName" type="text" placeholder="Position naam (e.g. Gun Posn 1)" />
+        <button class="btn btn-primary" onclick="saveRecord('arc')">Save</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="copyArcSummary()">Copy Result</button>
+        <button class="btn btn-danger" onclick="clearArc()">Clear All</button>
+      </div>
+    </div>
+
+    <div class="info-note">
+      <strong>Formula:</strong> (Gun E,N &minus; Director E,N) se bearing, phir CoA &minus; bearing. Negative aane par 6000 jod diya jata hai.
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: POL / REC + HEIGHT ================= -->
+  <div class="container hidden" id="view-pol">
+    <!-- PART A: POL (2 GR -> Bearing & Distance) -->
+    <div class="card">
+      <div class="section-title">
+        <span>1. Pol Formula (Gun &rarr; Tgt)</span>
+        <button class="btn btn-danger btn-sm" onclick="clearPolOnly()">Clear</button>
+      </div>
+
+      <div class="sub-heading">Point 1 — Gun Position</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="polGunE">Gun Easting (E)</label>
+          <input id="polGunE" type="tel" inputmode="numeric" maxlength="6" placeholder="Easting" oninput="onPolInput()" />
+        </div>
+        <div class="field">
+          <label for="polGunN">Gun Northing (N)</label>
+          <input id="polGunN" type="tel" inputmode="numeric" maxlength="6" placeholder="Northing" oninput="onPolInput()" />
+        </div>
+      </div>
+
+      <div class="sub-heading">Point 2 — Target (Tgt) Position</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="polTgtE">Target Easting (E)</label>
+          <input id="polTgtE" type="tel" inputmode="numeric" maxlength="6" placeholder="Easting" oninput="onPolInput()" />
+        </div>
+        <div class="field">
+          <label for="polTgtN">Target Northing (N)</label>
+          <input id="polTgtN" type="tel" inputmode="numeric" maxlength="6" placeholder="Northing" oninput="onPolInput()" />
+        </div>
+      </div>
+
+      <div class="output-grid">
+        <div class="out-box">
+          <div class="out-label">Bearing (Gun &rarr; Tgt)</div>
+          <div class="out-val" id="polOutBrg">----</div>
+          <div class="out-sub" id="polOutBrgSub">-- mils | -- &deg;</div>
+        </div>
+        <div class="out-box">
+          <div class="out-label">Distance (r)</div>
+          <div class="out-val" id="polOutDist">-- m</div>
+          <div class="out-sub" id="polOutDelta">&Delta;E: -- | &Delta;N: --</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PART B: REC + ANGLE OF SIGHT HEIGHT -->
+    <div class="card">
+      <div class="section-title">
+        <span>2. Rec Formula (GR + Brg/Dist + Height)</span>
+        <button class="btn btn-danger btn-sm" onclick="clearRecOnly()">Clear</button>
+      </div>
+
+      <div class="sub-heading">Point 1 — Known Position</div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="recE1">Easting (E1)</label>
+          <input id="recE1" type="tel" inputmode="numeric" maxlength="6" placeholder="E1" oninput="onPolInput()" />
+        </div>
+        <div class="field">
+          <label for="recN1">Northing (N1)</label>
+          <input id="recN1" type="tel" inputmode="numeric" maxlength="6" placeholder="N1" oninput="onPolInput()" />
+        </div>
+        <div class="field">
+          <label for="recH1">Height (H1 m)</label>
+          <input id="recH1" type="text" inputmode="decimal" maxlength="7" placeholder="e.g. 650" oninput="onPolInput()" />
+        </div>
+      </div>
+
+      <div class="sub-heading">To Point 2 — Bearing, Distance &amp; Angle of Sight</div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="recBrg">Bearing (Mils)</label>
+          <input id="recBrg" type="text" maxlength="6" placeholder="0560 / 05-60" oninput="onPolInput()" />
+        </div>
+        <div class="field">
+          <label for="recDist">Distance (m)</label>
+          <input id="recDist" type="text" inputmode="decimal" maxlength="7" placeholder="e.g. 2400" oninput="onPolInput()" />
+        </div>
+        <div class="field">
+          <label for="recAos">Angle of Sight</label>
+          <input id="recAos" type="text" maxlength="7" placeholder="+15 / -00-20" oninput="onPolInput()" />
+        </div>
+      </div>
+      <div class="hint">Angle of Sight mils mein (+ upar ke liye, &minus; neeche ke liye; jaise +25, -15, +01-10).</div>
+
+      <div class="output-grid">
+        <div class="out-box">
+          <div class="out-label">Point 2 Easting (E2)</div>
+          <div class="out-val" id="recOutE2">-----</div>
+          <div class="out-sub" id="recOutDE">&Delta;E: -- m</div>
+        </div>
+        <div class="out-box">
+          <div class="out-label">Point 2 Northing (N2)</div>
+          <div class="out-val" id="recOutN2">-----</div>
+          <div class="out-sub" id="recOutDN">&Delta;N: -- m</div>
+        </div>
+        <div class="out-box">
+          <div class="out-label">Height Diff (VI)</div>
+          <div class="out-val" id="recOutVI">-- m</div>
+          <div class="out-sub" id="recOutAosSub">AoS: --</div>
+        </div>
+        <div class="out-box">
+          <div class="out-label">Point 2 Height (H2)</div>
+          <div class="out-val" id="recOutH2">-- m</div>
+          <div class="out-sub" id="recOutH2Sub">H1 + VI</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Save / Copy Pol-Rec Data</div>
+      <div class="save-row">
+        <input id="polRecordName" type="text" placeholder="Record naam (e.g. Tgt 101 Survey)" />
+        <button class="btn btn-primary" onclick="saveRecord('pol')">Save</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="copyPolSummary()">Copy Result</button>
+        <button class="btn btn-danger" onclick="clearPolAll()">Clear Both</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: CHECK PARALLELISM ================= -->
+  <div class="container hidden" id="view-para">
+    <div class="card">
+      <div class="section-title">
+        <span>Check Parallelism — RO &amp; CoA</span>
+        <button class="btn btn-info btn-sm" onclick="copyGunsFromArc()">Copy Guns from Arc</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="paraRoE">RO Easting (E)</label>
+          <input id="paraRoE" type="tel" inputmode="numeric" maxlength="6" placeholder="e.g. 12345" oninput="onParaInput()" />
+        </div>
+        <div class="field">
+          <label for="paraRoN">RO Northing (N)</label>
+          <input id="paraRoN" type="tel" inputmode="numeric" maxlength="6" placeholder="e.g. 54321" oninput="onParaInput()" />
+        </div>
+      </div>
+      <div class="field" style="margin-top: 10px;">
+        <label for="paraCoa">Common Bearing (CoA) — Mils</label>
+        <input id="paraCoa" type="text" maxlength="6" placeholder="0560 ya 05-60" oninput="onParaInput()" />
+        <div class="hint">Har Gun ke liye: (Gun &minus; RO) se Bearing, phir CoA &minus; Bearing (6000 mils).</div>
+      </div>
+    </div>
+
+    <div id="paraGunsContainer"></div>
+
+    <div class="card">
+      <div class="section-title">Save / Actions</div>
+      <div class="save-row">
+        <input id="paraRecordName" type="text" placeholder="Record naam (e.g. RO Tower Check)" />
+        <button class="btn btn-primary" onclick="saveRecord('para')">Save</button>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="copyParaSummary()">Copy Result</button>
+        <button class="btn btn-danger" onclick="clearPara()">Clear All</button>
+      </div>
+    </div>
+
+    <div class="info-note">
+      <strong>Check Parallelism Formula:</strong> (Gun E,N &minus; RO E,N) = Bearing (Russian mils), phir CoA &minus; Bearing. Negative aane par +6000 jod diya jata hai.
+    </div>
+  </div>
+
+  <!-- ================= TAB 4: SAVED RECORDS ================= -->
+  <div class="container hidden" id="view-hist">
+    <div id="historyList"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEY_ARC  = 'arty_arc_v2';
+    const KEY_POL  = 'arty_pol_v2';
+    const KEY_PARA = 'arty_para_v2';
+    const KEY_HIST = 'arty_history_v2';
+    const GUN_COUNT = 6;
+
+    // ---------- MATH HELPERS (Russian 6000 Mils) ----------
+    function parseMils(raw) {
+      if (raw === null || raw === undefined) return null;
+      const cleaned = String(raw).replace(/[-\s]/g, '').trim();
+      if (!/^\d+$/.test(cleaned)) return null;
+      const val = parseInt(cleaned, 10);
+      if (isNaN(val)) return null;
+      return ((val % 6000) + 6000) % 6000;
+    }
+
+    function parseSignedMils(raw) {
+      if (raw === null || raw === undefined) return null;
+      let s = String(raw).trim();
+      if (!s) return null;
+      let sign = 1;
+      if (s.startsWith('-')) {
+        sign = -1;
+        s = s.slice(1).trim();
+      } else if (s.startsWith('+')) {
+        s = s.slice(1).trim();
+      }
+      const cleaned = s.replace(/[-\s]/g, '');
+      if (!/^\d+(\.\d+)?$/.test(cleaned)) return null;
+      const val = parseFloat(cleaned);
+      if (isNaN(val)) return null;
+      return sign * val;
+    }
+
+    function pad4(num) {
+      const n = ((Math.round(num) % 6000) + 6000) % 6000;
+      return String(n).padStart(4, '0');
+    }
+
+    function toDash(num) {
+      const s = pad4(num);
+      return s.slice(0, 2) + '-' + s.slice(2);
+    }
+
+    function formatGrid(val) {
+      const r = Math.round(val);
+      if (r >= 0 && r < 100000) return String(r).padStart(5, '0');
+      return String(r);
+    }
+
+    function calcPol(e1, n1, e2, n2) {
+      const dE = e2 - e1;
+      const dN = n2 - n1;
+      if (dE === 0 && dN === 0) return { same: true };
+      let deg = Math.atan2(dE, dN) * (180 / Math.PI);
+      if (deg < 0) deg += 360;
+      const brg = ((Math.round(deg / 0.06) % 6000) + 6000) % 6000;
+      const dist = Math.hypot(dE, dN);
+      return { same: false, dE, dN, deg, brg, dist };
+    }
+
+    function computeGunAngle(refE, refN, coaMils, gE, gN) {
+      const pol = calcPol(refE, refN, gE, gN);
+      if (pol.same) return { same: true };
+      const diff = coaMils - pol.brg;
+      const arc = ((diff % 6000) + 6000) % 6000;
+      return {
+        same: false,
+        brg: pol.brg,
+        diff,
+        arc,
+        dist: Math.round(pol.dist)
+      };
+    }
+
+    // ---------- BUILD GUN CARDS (ARC & PARALLELISM) ----------
+    function buildGunCards(containerId, prefix, handlerName) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      for (let i = 1; i <= GUN_COUNT; i++) {
+        const div = document.createElement('div');
+        div.className = 'gun-card';
+        div.innerHTML = `
+          <div class="gun-header">
+            <div class="gun-title">Gun ${i}</div>
+            <div class="result-box">
+              <div class="result-main" id="${prefix}-res-${i}">----</div>
+              <div class="result-dash" id="${prefix}-dash-${i}">--</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="${prefix}-g${i}E">E (m)</label>
+              <input id="${prefix}-g${i}E" type="tel" inputmode="numeric" maxlength="6" placeholder="Easting" oninput="${handlerName}()" />
+            </div>
+            <div class="field">
+              <label for="${prefix}-g${i}N">N (m)</label>
+              <input id="${prefix}-g${i}N" type="tel" inputmode="numeric" maxlength="6" placeholder="Northing" oninput="${handlerName}()" />
+            </div>
+          </div>
+          <div class="formula-line">
+            <span id="${prefix}-form-${i}">Reference, CoA aur Gun E/N enter karein</span>
+            <span id="${prefix}-dist-${i}"></span>
+          </div>
+        `;
+        container.appendChild(div);
+      }
+    }
+
+    // ---------- TAB 1: ARC BEARING ----------
+    function getArcData() {
+      const guns = [];
+      for (let i = 1; i <= GUN_COUNT; i++) {
+        guns.push({
+          e: document.getElementById(`arc-g${i}E`).value.trim(),
+          n: document.getElementById(`arc-g${i}N`).value.trim()
+        });
+      }
+      return {
+        dirE: document.getElementById('arcDirE').value.trim(),
+        dirN: document.getElementById('arcDirN').value.trim(),
+        coa: document.getElementById('arcCoa').value.trim(),
+        guns
+      };
+    }
+
+    function setArcData(d) {
+      document.getElementById('arcDirE').value = d.dirE || '';
+      document.getElementById('arcDirN').value = d.dirN || '';
+      document.getElementById('arcCoa').value = d.coa || '';
+      for (let i = 1; i <= GUN_COUNT; i++) {
+        const g = (d.guns && d.guns[i - 1]) || { e: '', n: '' };
+        document.getElementById(`arc-g${i}E`).value = g.e || '';
+        document.getElementById(`arc-g${i}N`).value = g.n || '';
+      }
+      calculateArc();
+    }
+
+    function onArcInput() {
+      localStorage.setItem(KEY_ARC, JSON.stringify(getArcData()));
+      calculateArc();
+    }
+
+    function calculateArc() {
+      const d = getArcData();
+      renderGunSet('arc', d.dirE, d.dirN, d.coa, d.guns, 'Director');
+    }
+
+    function clearArc() {
+      if (!confirm('Arc Bearing ke saare inputs clear karne hain?')) return;
+      const empty = { dirE: '', dirN: '', coa: '', guns: Array.from({ length: GUN_COUNT }, () => ({ e: '', n: '' })) };
+      setArcData(empty);
+      localStorage.setItem(KEY_ARC, JSON.stringify(empty));
+      showToast('Arc Bearing clear ho gaya');
+    }
+
+    function copyArcSummary() {
+      const d = getArcData();
+      const coaMils = parseMils(d.coa);
+      if (!d.dirE || !d.dirN || coaMils === null) {
+        showToast('Pehle Director E/N aur CoA enter karein');
+        return;
+      }
+      const lines = [
+        `Arc Bearing Calculator (6000 Mils)`,
+        `Director: E ${d.dirE}, N ${d.dirN}`,
+        `CoA: ${pad4(coaMils)} (${toDash(coaMils)})`,
+        `---`
+      ];
+      d.guns.forEach((g, idx) => {
+        if (g.e && g.n) {
+          const out = computeGunAngle(Number(d.dirE), Number(d.dirN), coaMils, Number(g.e), Number(g.n));
+          if (!out.same) {
+            lines.push(`Gun ${idx + 1}: ${pad4(out.arc)} (${toDash(out.arc)}) | CoA ${pad4(coaMils)} - Brg ${pad4(out.brg)} = ${out.diff} | ${out.dist}m`);
+          }
+        }
+      });
+      copyText(lines.join('\n'));
+    }
+
+    // ---------- TAB 3: CHECK PARALLELISM ----------
+    function getParaData() {
+      const guns = [];
+      for (let i = 1; i <= GUN_COUNT; i++) {
+        guns.push({
+          e: document.getElementById(`para-g${i}E`).value.trim(),
+          n: document.getElementById(`para-g${i}N`).value.trim()
+        });
+      }
+      return {
+        roE: document.getElementById('paraRoE').value.trim(),
+        roN: document.getElementById('paraRoN').value.trim(),
+        coa: document.getElementById('paraCoa').value.trim(),
+        guns
+      };
+    }
+
+    function setParaData(d) {
+      document.getElementById('paraRoE').value = d.roE || '';
+      document.getElementById('paraRoN').value = d.roN || '';
+      document.getElementById('paraCoa').value = d.coa || '';
+      for (let i = 1; i <= GUN_COUNT; i++) {
+        const g = (d.guns && d.guns[i - 1]) || { e: '', n: '' };
+        document.getElementById(`para-g${i}E`).value = g.e || '';
+        document.getElementById(`para-g${i}N`).value = g.n || '';
+      }
+      calculatePara();
+    }
+
+    function onParaInput() {
+      localStorage.setItem(KEY_PARA, JSON.stringify(getParaData()));
+      calculatePara();
+    }
+
+    function calculatePara() {
+      const d = getParaData();
+      renderGunSet('para', d.roE, d.roN, d.coa, d.guns, 'RO');
+    }
+
+    function copyGunsFromArc() {
+      const arc = getArcData();
+      const para = getParaData();
+      para.coa = arc.coa || para.coa;
+      para.guns = arc.guns;
+      setParaData(para);
+      localStorage.setItem(KEY_PARA, JSON.stringify(para));
+      showToast('Arc tab se CoA aur Gun 1–6 copy ho gaye');
+    }
+
+    function clearPara() {
+      if (!confirm('Check Parallelism ke saare inputs clear karne hain?')) return;
+      const empty = { roE: '', roN: '', coa: '', guns: Array.from({ length: GUN_COUNT }, () => ({ e: '', n: '' })) };
+      setParaData(empty);
+      localStorage.setItem(KEY_PARA, JSON.stringify(empty));
+      showToast('Parallelism clear ho gaya');
+    }
+
+    function copyParaSummary() {
+      const d = getParaData();
+      const coaMils = parseMils(d.coa);
+      if (!d.roE || !d.roN || coaMils === null) {
+        showToast('Pehle RO E/N aur CoA enter karein');
+        return;
+      }
+      const lines = [
+        `Check Parallelism (6000 Mils)`,
+        `RO: E ${d.roE}, N ${d.roN}`,
+        `CoA: ${pad4(coaMils)} (${toDash(coaMils)})`,
+        `---`
+      ];
+      d.guns.forEach((g, idx) => {
+        if (g.e && g.n) {
+          const out = computeGunAngle(Number(d.roE), Number(d.roN), coaMils, Number(g.e), Number(g.n));
+          if (!out.same) {
+            lines.push(`Gun ${idx + 1}: ${pad4(out.arc)} (${toDash(out.arc)}) | CoA ${pad4(coaMils)} - Brg ${pad4(out.brg)} = ${out.diff} | ${out.dist}m`);
+          }
+        }
+      });
+      copyText(lines.join('\n'));
+    }
+
+    // Shared Gun 1-6 Renderer
+    function renderGunSet(prefix, refEStr, refNStr, coaStr, guns, refLabel) {
+      const coaMils = parseMils(coaStr);
+      const hasRef = refEStr !== '' && refNStr !== '' && !isNaN(Number(refEStr)) && !isNaN(Number(refNStr));
+      const refE = Number(refEStr);
+      const refN = Number(refNStr);
+
+      for (let i = 1; i <= GUN_COUNT; i++) {
+        const g = guns[i - 1] || { e: '', n: '' };
+        const resEl = document.getElementById(`${prefix}-res-${i}`);
+        const dashEl = document.getElementById(`${prefix}-dash-${i}`);
+        const formEl = document.getElementById(`${prefix}-form-${i}`);
+        const distEl = document.getElementById(`${prefix}-dist-${i}`);
+
+        const hasGun = g.e !== '' && g.n !== '' && !isNaN(Number(g.e)) && !isNaN(Number(g.n));
+        if (!hasRef || coaMils === null || !hasGun) {
+          resEl.textContent = '----';
+          dashEl.textContent = '--';
+          formEl.textContent = `${refLabel}, CoA aur Gun E/N enter karein`;
+          distEl.textContent = '';
+          continue;
+        }
+
+        const out = computeGunAngle(refE, refN, coaMils, Number(g.e), Number(g.n));
+        if (out.same) {
+          resEl.textContent = 'SAME';
+          dashEl.textContent = '0 m';
+          formEl.textContent = `Gun aur ${refLabel} position same hai`;
+          distEl.textContent = '';
+          continue;
+        }
+
+        resEl.textContent = pad4(out.arc);
+        dashEl.textContent = toDash(out.arc);
+        const diffText = out.diff > 0 ? `+${out.diff}` : `${out.diff}`;
+        formEl.innerHTML = `CoA <strong>${pad4(coaMils)}</strong> &minus; Brg <strong>${pad4(out.brg)}</strong> = <strong>${diffText}</strong>`;
+        distEl.textContent = `Dist: ${out.dist} m`;
+      }
+    }
+
+    // ---------- TAB 2: POL / REC + HEIGHT ----------
+    function getPolData() {
+      return {
+        polGunE: document.getElementById('polGunE').value.trim(),
+        polGunN: document.getElementById('polGunN').value.trim(),
+        polTgtE: document.getElementById('polTgtE').value.trim(),
+        polTgtN: document.getElementById('polTgtN').value.trim(),
+        recE1: document.getElementById('recE1').value.trim(),
+        recN1: document.getElementById('recN1').value.trim(),
+        recH1: document.getElementById('recH1').value.trim(),
+        recBrg: document.getElementById('recBrg').value.trim(),
+        recDist: document.getElementById('recDist').value.trim(),
+        recAos: document.getElementById('recAos').value.trim()
+      };
+    }
+
+    function setPolData(d) {
+      Object.keys(getPolData()).forEach(k => {
+        document.getElementById(k).value = d[k] || '';
+      });
+      calculatePolRec();
+    }
+
+    function onPolInput() {
+      localStorage.setItem(KEY_POL, JSON.stringify(getPolData()));
+      calculatePolRec();
+    }
+
+    function calculatePolRec() {
+      const d = getPolData();
+
+      // --- Part 1: Pol (Gun -> Tgt) ---
+      const hasPol = d.polGunE && d.polGunN && d.polTgtE && d.polTgtN &&
+        !isNaN(Number(d.polGunE)) && !isNaN(Number(d.polGunN)) &&
+        !isNaN(Number(d.polTgtE)) && !isNaN(Number(d.polTgtN));
+
+      if (!hasPol) {
+        document.getElementById('polOutBrg').textContent = '----';
+        document.getElementById('polOutBrgSub').textContent = '-- mils | -- °';
+        document.getElementById('polOutDist').textContent = '-- m';
+        document.getElementById('polOutDelta').textContent = 'ΔE: -- | ΔN: --';
+      } else {
+        const res = calcPol(Number(d.polGunE), Number(d.polGunN), Number(d.polTgtE), Number(d.polTgtN));
+        if (res.same) {
+          document.getElementById('polOutBrg').textContent = 'SAME';
+          document.getElementById('polOutBrgSub').textContent = '0 m';
+          document.getElementById('polOutDist').textContent = '0 m';
+          document.getElementById('polOutDelta').textContent = 'ΔE: 0 | ΔN: 0';
+        } else {
+          document.getElementById('polOutBrg').textContent = pad4(res.brg);
+          document.getElementById('polOutBrgSub').textContent = `${toDash(res.brg)} | ${res.deg.toFixed(2)}°`;
+          document.getElementById('polOutDist').textContent = `${Math.round(res.dist)} m`;
+          const deSign = res.dE >= 0 ? '+' : '';
+          const dnSign = res.dN >= 0 ? '+' : '';
+          document.getElementById('polOutDelta').textContent = `ΔE: ${deSign}${res.dE} | ΔN: ${dnSign}${res.dN}`;
+        }
+      }
+
+      // --- Part 2: Rec (E1, N1 + Brg, Dist -> E2, N2) ---
+      const brgMils = parseMils(d.recBrg);
+      const hasDist = d.recDist !== '' && !isNaN(Number(d.recDist));
+      const dist = Number(d.recDist);
+      const hasEN1 = d.recE1 !== '' && d.recN1 !== '' && !isNaN(Number(d.recE1)) && !isNaN(Number(d.recN1));
+
+      if (hasEN1 && brgMils !== null && hasDist) {
+        const rad = brgMils * 0.06 * (Math.PI / 180);
+        const dE = dist * Math.sin(rad);
+        const dN = dist * Math.cos(rad);
+        const e2 = Number(d.recE1) + dE;
+        const n2 = Number(d.recN1) + dN;
+
+        document.getElementById('recOutE2').textContent = formatGrid(e2);
+        document.getElementById('recOutN2').textContent = formatGrid(n2);
+        document.getElementById('recOutDE').textContent = `ΔE: ${dE >= 0 ? '+' : ''}${dE.toFixed(1)} m`;
+        document.getElementById('recOutDN').textContent = `ΔN: ${dN >= 0 ? '+' : ''}${dN.toFixed(1)} m`;
+      } else {
+        document.getElementById('recOutE2').textContent = '-----';
+        document.getElementById('recOutN2').textContent = '-----';
+        document.getElementById('recOutDE').textContent = 'ΔE: -- m';
+        document.getElementById('recOutDN').textContent = 'ΔN: -- m';
+      }
+
+      // --- Part 2B: Height from Angle of Sight ---
+      const aosMils = parseSignedMils(d.recAos);
+      const hasH1 = d.recH1 !== '' && !isNaN(Number(d.recH1));
+
+      if (hasDist && aosMils !== null) {
+        const aosDeg = aosMils * 0.06;
+        const aosRad = aosDeg * (Math.PI / 180);
+        const vi = dist * Math.tan(aosRad);
+        const viSign = vi >= 0 ? '+' : '';
+        document.getElementById('recOutVI').textContent = `${viSign}${vi.toFixed(1)} m`;
+        document.getElementById('recOutAosSub').textContent = `AoS: ${aosMils >= 0 ? '+' : ''}${aosMils} mils (${aosDeg.toFixed(2)}°)`;
+
+        if (hasH1) {
+          const h2 = Number(d.recH1) + vi;
+          document.getElementById('recOutH2').textContent = `${h2.toFixed(1)} m`;
+          document.getElementById('recOutH2Sub').textContent = `${Number(d.recH1)} ${vi >= 0 ? '+' : '−'} ${Math.abs(vi).toFixed(1)} m`;
+        } else {
+          document.getElementById('recOutH2').textContent = '-- m';
+          document.getElementById('recOutH2Sub').textContent = 'H1 enter karein';
+        }
+      } else {
+        document.getElementById('recOutVI').textContent = '-- m';
+        document.getElementById('recOutAosSub').textContent = 'AoS: --';
+        document.getElementById('recOutH2').textContent = '-- m';
+        document.getElementById('recOutH2Sub').textContent = 'H1 + VI';
+      }
+    }
+
+    function clearPolOnly() {
+      const d = getPolData();
+      d.polGunE = d.polGunN = d.polTgtE = d.polTgtN = '';
+      setPolData(d);
+      localStorage.setItem(KEY_POL, JSON.stringify(d));
+    }
+
+    function clearRecOnly() {
+      const d = getPolData();
+      d.recE1 = d.recN1 = d.recH1 = d.recBrg = d.recDist = d.recAos = '';
+      setPolData(d);
+      localStorage.setItem(KEY_POL, JSON.stringify(d));
+    }
+
+    function clearPolAll() {
+      if (!confirm('Pol aur Rec dono clear karne hain?')) return;
+      setPolData({});
+      localStorage.setItem(KEY_POL, JSON.stringify(getPolData()));
+      showToast('Pol / Rec clear ho gaya');
+    }
+
+    function copyPolSummary() {
+      const lines = ['Pol / Rec Survey Result (6000 Mils)'];
+      const brg = document.getElementById('polOutBrg').textContent;
+      if (brg !== '----') {
+        lines.push(`--- Pol (Gun -> Tgt) ---`);
+        lines.push(`Gun: E ${document.getElementById('polGunE').value}, N ${document.getElementById('polGunN').value}`);
+        lines.push(`Tgt: E ${document.getElementById('polTgtE').value}, N ${document.getElementById('polTgtN').value}`);
+        lines.push(`Bearing: ${brg} (${document.getElementById('polOutBrgSub').textContent})`);
+        lines.push(`Distance: ${document.getElementById('polOutDist').textContent}`);
+      }
+      const e2 = document.getElementById('recOutE2').textContent;
+      const vi = document.getElementById('recOutVI').textContent;
+      if (e2 !== '-----' || vi !== '-- m') {
+        lines.push(`--- Rec & Height ---`);
+        if (e2 !== '-----') {
+          lines.push(`Pt 2 GR: E ${e2}, N ${document.getElementById('recOutN2').textContent}`);
+        }
+        if (vi !== '-- m') {
+          lines.push(`VI: ${vi} | Pt 2 Height: ${document.getElementById('recOutH2').textContent}`);
+        }
+      }
+      if (lines.length === 1) {
+        showToast('Copy karne ke liye pehle data enter karein');
+        return;
+      }
+      copyText(lines.join('\n'));
+    }
+
+    // ---------- SAVED HISTORY (ALL TABS) ----------
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(KEY_HIST) || '[]'); }
+      catch { return []; }
+    }
+
+    function setHistory(list) {
+      localStorage.setItem(KEY_HIST, JSON.stringify(list));
+      document.getElementById('histCount').textContent = list.length;
+    }
+
+    function saveRecord(type) {
+      let data, inputId, defaultPrefix;
+      if (type === 'arc') {
+        data = getArcData();
+        if (!data.dirE || !data.dirN || !data.coa) return showToast('Director E/N aur CoA enter karein');
+        inputId = 'arcRecordName';
+        defaultPrefix = 'Arc Posn';
+      } else if (type === 'para') {
+        data = getParaData();
+        if (!data.roE || !data.roN || !data.coa) return showToast('RO E/N aur CoA enter karein');
+        inputId = 'paraRecordName';
+        defaultPrefix = 'Parallelism';
+      } else {
+        data = getPolData();
+        const anyVal = Object.values(data).some(v => v !== '');
+        if (!anyVal) return showToast('Pehle Pol ya Rec data enter karein');
+        inputId = 'polRecordName';
+        defaultPrefix = 'Pol-Rec';
+      }
+
+      const now = new Date().toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+      const inputEl = document.getElementById(inputId);
+      const title = inputEl.value.trim() || `${defaultPrefix} (${now})`;
+
+      const list = getHistory();
+      list.unshift({ id: Date.now(), type, title, savedAt: now, data });
+      setHistory(list);
+      inputEl.value = '';
+      renderHistory();
+      showToast('Phone mein save ho gaya!');
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      document.getElementById('histCount').textContent = list.length;
+      const container = document.getElementById('historyList');
+
+      if (!list.length) {
+        container.innerHTML = '<div class="empty">Abhi koi saved record nahi hai.<br/>Kisi bhi tab se data Save karein.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const d = item.data;
+        let badgeLabel = 'Arc Brg';
+        let bodyHtml = '';
+
+        if (item.type === 'arc' || item.type === 'para') {
+          const isArc = item.type === 'arc';
+          badgeLabel = isArc ? 'Arc Brg' : 'Parallelism';
+          const refE = isArc ? d.dirE : d.roE;
+          const refN = isArc ? d.dirN : d.roN;
+          const refName = isArc ? 'Dir' : 'RO';
+          const coaMils = parseMils(d.coa);
+
+          const pills = (d.guns || []).map((g, idx) => {
+            let val = '----';
+            if (refE && refN && coaMils !== null && g.e && g.n) {
+              const out = computeGunAngle(Number(refE), Number(refN), coaMils, Number(g.e), Number(g.n));
+              if (!out.same) val = pad4(out.arc);
+            }
+            return `<div class="history-gun-pill">G${idx + 1}<span>${val}</span></div>`;
+          }).join('');
+
+          bodyHtml = `
+            <div class="history-meta">
+              ${refName}: <strong>E ${esc(refE)} / N ${esc(refN)}</strong> &nbsp;|&nbsp; CoA: <strong>${coaMils !== null ? pad4(coaMils) : esc(d.coa)}</strong>
+            </div>
+            <div class="history-guns">${pills}</div>
+          `;
+        } else {
+          badgeLabel = 'Pol / Rec';
+          const parts = [];
+          if (d.polGunE && d.polTgtE) {
+            const p = calcPol(Number(d.polGunE), Number(d.polGunN), Number(d.polTgtE), Number(d.polTgtN));
+            if (!p.same) parts.push(`Pol Brg: <strong>${pad4(p.brg)}</strong> | Dist: <strong>${Math.round(p.dist)} m</strong>`);
+          }
+          if (d.recE1 && d.recN1 && d.recBrg && d.recDist) {
+            const b = parseMils(d.recBrg);
+            if (b !== null) {
+              const rad = b * 0.06 * (Math.PI / 180);
+              const e2 = formatGrid(Number(d.recE1) + Number(d.recDist) * Math.sin(rad));
+              const n2 = formatGrid(Number(d.recN1) + Number(d.recDist) * Math.cos(rad));
+              parts.push(`Rec Pt2: <strong>E ${e2} / N ${n2}</strong>`);
+            }
+          }
+          if (d.recDist && d.recAos) {
+            const a = parseSignedMils(d.recAos);
+            if (a !== null) {
+              const vi = Number(d.recDist) * Math.tan(a * 0.06 * Math.PI / 180);
+              const h2Str = d.recH1 ? ` | H2: <strong>${(Number(d.recH1) + vi).toFixed(1)} m</strong>` : '';
+              parts.push(`VI: <strong>${vi >= 0 ? '+' : ''}${vi.toFixed(1)} m</strong>${h2Str}`);
+            }
+          }
+          bodyHtml = `<div class="history-meta">${parts.join('<br/>') || 'Saved Pol/Rec inputs'}</div>`;
+        }
+
+        return `
+          <div class="history-item">
+            <div class="history-top">
+              <div>
+                <div class="history-name">${esc(item.title)}</div>
+                <div class="history-date">${esc(item.savedAt)}</div>
+              </div>
+              <div class="type-pill">${badgeLabel}</div>
+            </div>
+            ${bodyHtml}
+            <div class="history-actions">
+              <button class="btn btn-secondary btn-sm" onclick="loadRecord(${item.id})">Load</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteRecord(${item.id})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadRecord(id) {
+      const item = getHistory().find(x => x.id === id);
+      if (!item) return;
+      if (item.type === 'arc') {
+        setArcData(item.data);
+        localStorage.setItem(KEY_ARC, JSON.stringify(item.data));
+        switchTab('arc');
+      } else if (item.type === 'para') {
+        setParaData(item.data);
+        localStorage.setItem(KEY_PARA, JSON.stringify(item.data));
+        switchTab('para');
+      } else {
+        setPolData(item.data);
+        localStorage.setItem(KEY_POL, JSON.stringify(item.data));
+        switchTab('pol');
+      }
+      showToast('Record load ho gaya');
+    }
+
+    function deleteRecord(id) {
+      if (!confirm('Is saved record ko delete karna hai?')) return;
+      setHistory(getHistory().filter(x => x.id !== id));
+      renderHistory();
+      showToast('Record delete ho gaya');
+    }
+
+    // ---------- UI UTILS ----------
+    function switchTab(tab) {
+      ['arc', 'pol', 'para', 'hist'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tabBtn-${t}`).classList.toggle('active', t === tab);
+      });
+      if (tab === 'hist') renderHistory();
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Result copy ho gaya!'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Result copy ho gaya!');
+      }
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // ---------- INIT ----------
+    buildGunCards('arcGunsContainer', 'arc', 'onArcInput');
+    buildGunCards('paraGunsContainer', 'para', 'onParaInput');
+
+    try { const s = JSON.parse(localStorage.getItem(KEY_ARC));  if (s) setArcData(s);  } catch {}
+    try { const s = JSON.parse(localStorage.getItem(KEY_POL));  if (s) setPolData(s);  } catch {}
+    try { const s = JSON.parse(localStorage.getItem(KEY_PARA)); if (s) setParaData(s); } catch {}
+    renderHistory();
+  </script>
+</body>
+</html>
